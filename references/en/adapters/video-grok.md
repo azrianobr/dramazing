@@ -71,6 +71,7 @@ The download button spins, nothing lands after several minutes, or a 0-byte file
    After this, both videos downloaded at the first try. If one request still has no response after 90 seconds, the problem is on Grok's side: stop and try again a few minutes later.
 8. If the page-script `fetch` keeps failing, go back to Grok's own download button on the page. On 狐月, the s13 retake failed twice by script and downloaded at once with the page button. The menu next to the button has "Delete video"; do not click it.
 9. When the file server is very slow (工牌 on 12-01: 9–22 KB/s, 15–25 minutes per clip), read the stream and record progress: `const r=await fetch(url,{credentials:'include'}); const rd=r.body.getReader();`, then loop over `rd.read()` and store the bytes received so far in a page variable after each chunk; check it every minute or two. If the number keeps rising it is just slow, so keep waiting; only if it stops for several minutes is it stuck, and then follow step 7. When done, join the chunks into a `Blob` and save it with the shot number as the file name.
+10. When the speed drops to a few dozen KB per second, or the progress sits on one number (年终奖, second spitting take, stuck at 98%), stop waiting: reload the page (to robots.txt) and send a new `fetch`. The fresh request finished in 2.3 seconds (about 4.8 MB/s). The slowness is usually one throttled connection, and a new connection clears it.
 
 ## Recording usage
 
