@@ -211,6 +211,8 @@ function cmdAssemble(argv) {
     seg.cuts.forEach((c, ci) => {
       let t = starts[ci];
       const cutEnd = Math.min(starts[ci + 1] ?? dur, dur);
+      // fix.json 里 skip 掉的切没有画面（起点并到下一切，长度 0），台词不出字幕，否则会留一条 0 秒的空字幕
+      if (cutEnd - starts[ci] <= 0) return;
       for (const b of scene.beats.filter((x) => x.n >= c.beats[0] && x.n <= c.beats[1])) {
         // 实际片长可能比分镜短（远程整段生成），字幕不越过本段结尾。
         // 剪辑把这一切剪得比节拍短时，后面的句子按节拍排会排到切尾之后（结束早于开始，封软字幕会报错），
