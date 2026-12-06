@@ -144,6 +144,13 @@ Generate the shots one by one in the video tool: upload the first frame, paste t
 
 Record usage (quota percentage, credits or cost) three times: before generating, after the batch and after rework. Write it to `_logs/usage.tsv`.
 
+**Spend fewer Grok generations.** From 11-28, eight films averaged 2.23 submissions per cut, against 1.36 for the 31 films before; silent cuts nearly always pass first time, so the extra cost is all in speaking cuts.
+
+- **Start speaking cuts on a two-shot master with a slow push-in.** Don't try singles and over-the-shoulder first: in 拔牙, 5 of the first 6 singles and over-the-shoulder takes burned subtitles, and after switching to two-shot plus push-in none of 8 cuts burned. Check faces on the master against the character sheets first.
+- **Clear known misread patterns from the lines before submitting.** Numbers with a non-zero remainder, single-character nouns, the key word at the start of the line, technical terms and long lines with many commas: fix them by the rules first.
+- **At most 3 takes per cut.** If 3 fail, change the method: reword, change the first frame, or lay a cloned-voice line over the listener's reaction shot. Don't keep going to 5–7 takes. Diagnostic control takes count toward the 3.
+- **Probe risky props and actions on that one cut first.** Small props (sunflower seeds), opening doors, spitting something out: submit that cut alone to see whether it works before generating the rest, so the whole film doesn't need redoing at the end (年终奖 switched from seeds to an apple and regenerated all 7 cuts).
+
 ### 9. Ingest
 
 ```bash
