@@ -29,6 +29,9 @@
 - **一次提交可能出两条。** 页面没有数量设置。有第二条时记下来当备用，返工先看备用。
 - **提交成功也可能不出片。** 《拖鞋》s1 地址栏变成了 /imagine/post/…，资料库里却没有，打开帖子页是空的。交完一批后去帖子页逐条核对，空的重交。
 - **生成完又被撤：帖子里只剩首帧图。** 《三十年》s2 连续十几次都是这样：页面跑到「生成中 18%」，完成后视频消失；服务端回「已生成视频」，但没有视频文件；用户手动交也一样。中间有一段，连出过片的 s5 原样重交也被撤。处理顺序：先拿一条成功过的切原样重交做对照。对照也被撤，就是服务那边的问题，过一阵再试，不要改内容。对照能出片，再改台词或构图（s2 把「月供六千三」改成「一个月六千三」，一次就出了）。被撤和失败照样扣额度，试探镜头可以先用 480p。
+- **帖子只有图、没视频，先查报错再重交。** 提交后地址栏带 `?conversation=`，查 `GET /rest/app-chat/conversations/{conversation}/responses`，看 ASSISTANT 那条 `metadata.stream_errors`。写着「You have too many requests in progress」是并发上限，不是撤片：等上一条出完（约 60–90 秒）再交。《一百六》一次连交 14 切，8 切只出图，我当撤片重交两轮，白交了 12 次；改成一次只交一条：交一切，等视频出现在 `/rest/assets`，再交下一切。
+- **视频按首帧认领，用 `/rest/assets` 查。** `GET /rest/assets?pageSize=50&orderBy=ORDER_BY_CREATE_TIME&sortDirection=SORT_DIRECTION_DESCENDING&source=SOURCE_ANY&isLatest=true&includeImagineFiles=true`，视频条目（`mimeType` 是 video/mp4）的 `auxKeys.image_references` 里是首帧图帖子号，下载用它的 `assetId`。帖子号和视频号多数不一样，提交后地址栏有时直接落在视频号上。撞过并发报错的那次偶尔也会晚出视频，下载前先列一遍。
+- **从 IndexedDB 取首帧要包成 File。** 存的是 `{name, buf}`，直接塞进上传框会报「Unsupported image format」，没交上；写 `new File([rec.buf], name, {type: "image/jpeg"})`。
 - **提示词太长装不进去时，用文件框传。** 7 切的提示词合计 2 万多字，本机起服务让页面读，被 Grok 的安全策略（CSP）挡住。在页面上临时建一个 `<input type=file>`，把提示词 JSON 传进去，读出来存进 `localStorage`，提交时再取。
 - **逛过 /library 后视频下载会卡住。** 资料库页面一次加载几十条视频，占满到 assets.grok.com 的连接，之后 `fetch` 一直不返回，页面自己的视频也不加载。回到 /imagine 页，一条一条顺序下载；还卡就刷新页面等几分钟。资料库只用来抄视频号。
 - **一次别并发下载太多条。** 《三十年》一次同时开 7–8 个 `fetch`，占满 Chrome 对 assets.grok.com 的 6 个连接，全部挂起。刷新页面清掉，再用一个 async 循环一条一条下：等上一条下完再下一条，地址加 `?dl=<时间戳>` 和 `cache:"no-store"`。7 条 1 分钟内下完。
