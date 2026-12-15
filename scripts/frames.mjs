@@ -13,7 +13,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SHEET_ASPECT, episodeScenes, flag, insertOf, loadWork, parseAspect, phrases, readJson, segmentsOf, T, writeJson } from './lib.mjs';
-const DEFAULT_IMAGE_MODEL = 'openai/gpt-image-2.6-sunburst'; // 官方 API（Images 2.6，11-04 发布）；余额不足或服务还不认这个模型时用 images.fallbackModel
+const DEFAULT_IMAGE_MODEL = 'gpt-image-2.6-sunburst'; // 官方 API（Images 2.6，11-04 发布）；余额不足或服务还不认这个模型时用 images.fallbackModel
 const DEFAULT_IMAGE_QUALITY = 'high'; // 不传时服务端按 auto 自己挑，改图（fix）常落到 low；要省就写 images.quality
 const DEFAULT_LONG_EDGE = 2048; // 长边像素；可用 images.longEdge 改，images.size 写死时以它为准
 
