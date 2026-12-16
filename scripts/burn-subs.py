@@ -2,7 +2,7 @@
 """硬字幕成片：本机 ffmpeg 没编 libass/drawtext，用 PIL 把每句字幕画成透明 PNG，按时间叠到画面底部。
 输入 assemble 出的 E0N.mp4 + E0N.srt，输出 E0N.final.mp4（发微信 / 抖音这类不显示外挂字幕的地方用它）
 用法：burn-subs.py --work <作品目录> --ep 1 [--dir video]"""
-import argparse, os, shutil, subprocess, sys, tempfile
+import argparse, glob, os, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dzlang import load, L, T, font as subfont, wrap, canvas
@@ -17,6 +17,21 @@ font = subfont(SIZE)  # 字体按故事语言（lang/langs.json），SUB_FONT �
 JOIN = '' if L()['wrap'] == 'char' else ' '  # 字幕文件里一句分成几行时，中文直接接上，英文、韩文用空格
 LINE = round(SIZE * 66 / 54)  # 折行后每行的行高，跟着字号走
 BOX = round(SIZE * 140 / 54)  # 单行字幕图的高度（描边留余量）
+
+# 逐切字幕位置：fix.json 里这一段的 subY = {切号: 字幕中线占画面高度的比例}，避开手和道具；没写的切用默认高度
+import json
+SUBY = []
+try:
+    fx = json.load(open(f'{W}/fix.json', encoding='utf-8')); t = 0.0
+    for seg in sorted(glob.glob(f'{W}/{E}-*.shots.json')):
+        ys = fx.get(os.path.basename(seg)[:-len('.shots.json')], {}).get('subY', {})
+        for x in json.load(open(seg, encoding='utf-8')):
+            SUBY.append((t, t + x['dur'], ys.get(str(x['shot'])))); t += x['dur']
+except FileNotFoundError: pass
+def top(s, e, up):
+    m = (s + e) / 2
+    y = next((y for a, b, y in SUBY if a <= m < b), None)
+    return f'H-{BOTTOM + up}' if y is None else str(round(CH * y - BOX / 2 - up))
 
 PUNCT = '，。！？、；：,.!?;:'
 
@@ -71,7 +86,7 @@ for i, (s, e, txt) in enumerate(cues):
     im = Image.new('RGBA', (CW, BOX + up), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for k, r in enumerate(rows): d.text((CW // 2, BOX // 2 + LINE * k), r, font=font, fill='white', anchor='mm', stroke_width=4, stroke_fill='black')
     p = f'{tmp}/{i}.png'; im.save(p); ins += ['-i', p]
-    fc += f"[{prev}][{i + 1}:v]overlay=0:H-{BOTTOM + up}:enable='between(t,{s},{e})'[v{i}];"; prev = f'v{i}'
+    fc += f"[{prev}][{i + 1}:v]overlay=0:{top(s, e, up)}:enable='between(t,{s},{e})'[v{i}];"; prev = f'v{i}'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc.rstrip(';'), '-map', f'[{prev}]', '-map', '0:a',
                 '-c:v', 'libx264', '-crf', '12', '-preset', os.environ.get('X264_PRESET', 'slow'), '-c:a', 'copy', '-movflags', '+faststart', f'{W}/{E}.final.mp4'], check=True)
 shutil.rmtree(tmp)

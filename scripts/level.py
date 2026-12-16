@@ -47,6 +47,8 @@ for k, (s, e) in enumerate(ts):
                         '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     m = pat.findall(o)
     if not m: continue
+    if float(m[-1]) <= -50:  # 不到 0.4 秒的短句 ebur128 量不出来，不能当成没声音去猛加
+        print(f'{s:6.2f}s 量不出响度（字幕 {e - s:.2f} 秒），不调'); continue
     g = a.target - float(m[-1])
     if abs(g) <= a.th: continue
     s0 = max(0, s - 0.08)

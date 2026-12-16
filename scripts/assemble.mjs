@@ -80,6 +80,8 @@ function speechPieces(file) {
 
 // 配乐与音效（分镜里这一集的 audio）：每条按集时间轴 at 秒放进去，from/dur 取素材的一段，
 // gain 调音量（dB），fadeIn/fadeOut 淡入淡出；duck 给负 dB，有字幕（台词）的时段自动压低，前后各留一点缓坡
+// loudnorm 会让时间戳跳几十毫秒（《报恩》25、《安全账户》75），声音本身没断：转回 48k 后按采样数重算
+const LOUDNORM = ',loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asetpts=N/SR/TB';
 function mixAudio(work, base, entries, subs, loudnorm, fade = '') {
   const inputs = [];
   const chains = [];
@@ -107,7 +109,7 @@ function mixAudio(work, base, entries, subs, loudnorm, fade = '') {
     }
     chains.push(`${c}[m${i}]`);
   });
-  const mix = `[0:a]aformat=sample_rates=48000:channel_layouts=stereo[p];[p]${entries.map((_, i) => `[m${i}]`).join('')}amix=inputs=${entries.length + 1}:duration=first:normalize=0${loudnorm ? ',loudnorm=I=-16:TP=-1.5:LRA=11' : ''}${fade}[a]`;
+  const mix = `[0:a]aformat=sample_rates=48000:channel_layouts=stereo[p];[p]${entries.map((_, i) => `[m${i}]`).join('')}amix=inputs=${entries.length + 1}:duration=first:normalize=0${loudnorm ? LOUDNORM : ''}${fade}[a]`;
   const tmp = `${base}.mixing.mp4`;
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', `${base}.mp4`, ...inputs, '-filter_complex', [...chains, mix].join(';'),
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', tmp]);
@@ -271,7 +273,7 @@ function cmdAssemble(argv) {
     const src = pr.audio && !epSb.mute ? `[${i}:a]` : `anullsrc=channel_layout=stereo:sample_rate=48000,`;
     fc.push(`${src}aresample=48000,aformat=channel_layouts=stereo,asetpts=N/SR/TB,apad,atrim=end_sample=${n * 2000}[a${i}]`);
   });
-  const aTail = (loudnorm && !epSb.audio?.length ? ',loudnorm=I=-16:TP=-1.5:LRA=11' : '') + (epSb.audio?.length ? '' : afade) + atail;
+  const aTail = (loudnorm && !epSb.audio?.length ? LOUDNORM : '') + (epSb.audio?.length ? '' : afade) + atail;
   if (!joinAt.some((d) => d > 0)) {
     fc.push(parts.map((_, i) => `[v${i}]`).join('') + `concat=n=${parts.length}:v=1:a=0${vfade}${vtail}[v]`);
     fc.push(parts.map((_, i) => `[a${i}]`).join('') + `concat=n=${parts.length}:v=0:a=1` + aTail + '[a]');
