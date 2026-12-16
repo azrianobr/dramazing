@@ -52,7 +52,7 @@ SHOTS = json.load(open(f'{W}/shots.json')) if os.path.exists(f'{W}/shots.json') 
 LETTER = {'zh': '[一-鿿]', 'ko': '[가-힣]'}.get(L()['whisper'], '[A-Za-z]')
 
 def has_lines(key):
-    if SHOTS is not None and key in SHOTS: return bool(SHOTS[key].get('lines'))
+    if SHOTS is not None and key in SHOTS: return any(l.get('say') for l in SHOTS[key].get('lines') or [])  # 只有动作没有台词的节拍 say 是空的，不算台词
     return bool(re.search(r'[“"「][^"”」]*' + LETTER, P.get(key, {}).get('prompt', '')))
 
 def speech_end(f, skip=0):
