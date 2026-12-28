@@ -49,7 +49,7 @@ node scripts/frames.mjs place --work $W --target frames/E01-01/f1.png --from ~/D
 
 《渡口》6 集用的是这一种。要装好 [Codex CLI](https://github.com/openai/codex) 并登录。参考图用 `-i` 传进去，一张图约 2 到 4 分钟，`--jobs 3` 并行。每张图的用量记在 `_logs/images-usage.jsonl`。
 
-### openai：OpenAI 图像接口（官方，或兼容的服务；经兼容服务实测，官方地址未实测）
+### openai：OpenAI 图像接口（官方，或兼容的服务；两种都实测过）
 
 不经过 Codex，直接调图像接口：有参考图时用 `/images/edits`，参考图按顺序上传；没有时用 `/images/generations`。一张图约 20 到 40 秒，`--jobs 3` 并行。
 
@@ -57,14 +57,14 @@ node scripts/frames.mjs place --work $W --target frames/E01-01/f1.png --from ~/D
 "images": {
   "provider": "openai",
   "baseUrl": "https://api.openai.com/v1",
-  "model": "openai/gpt-image-2.6-sunburst",
+  "model": "gpt-image-2.6-sunburst",
   "fallbackModel": "gpt-image-2.5-sunburst",
   "quality": "high",
   "longEdge": 2048
 }
 ```
 
-- `baseUrl` 不写就是 OpenAI 官方地址；接兼容的服务时换成它的地址。
+- `baseUrl` 不写就是 OpenAI 官方地址；接兼容的服务时换成它的地址，型号名按那个服务的写法（有的要带 `openai/` 前缀）。
 - 主模型用不了时，脚本自动改用 `fallbackModel` 再出一次：余额不足（402、quota），或服务还不认这个模型（not supported、model_not_found）。2026-11-05 实测：兼容服务的模型列表里已经有 `openai/gpt-image-2.6-sunburst`，出图接口却回「not supported」，就是靠这条退回 2.5 继续出图。
 - 密钥只从环境变量 `DZ_IMAGES_KEY` 读，不写进任何文件。不用 `OPENAI_API_KEY`，因为 Codex CLI 也读这个变量，设了它，Codex 可能改成按 API 计费。
 - 尺寸按这张图的画幅算好再传：分镜图按作品画幅，设定图按 16:9，长边默认 2048（竖屏 9:16 是 1152×2048），可用 `images.longEdge` 改，`images.size` 写死时以它为准。Sunburst 自定义尺寸的要求：宽高都是 16 的倍数，最长边不超过 3840，长边不超过短边的 3 倍，总像素在 655,360～8,294,400 之间；脚本按这几条取整，比例超过 3 倍时按 3 倍出。以前不传尺寸，出来是 941×1672，比 Grok 的 1080p 还小。提示词末尾的「画面比例」那句照样留着，出好的图比例偏差超过 3% 会提醒。

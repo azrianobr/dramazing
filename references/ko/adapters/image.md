@@ -51,7 +51,7 @@ node scripts/frames.mjs place --work $W --target frames/E01-01/f1.png --from ~/D
 
 《渡口(나루터)》 6화는 이 방식을 썼습니다. [Codex CLI](https://github.com/openai/codex)를 설치하고 로그인해 두어야 합니다. 참고 이미지는 `-i`로 넘기며, 이미지 한 장에 약 2~4분이 걸리고 `--jobs 3`으로 병렬 실행합니다. 이미지마다 사용량이 `_logs/images-usage.jsonl`에 기록됩니다.
 
-### openai: OpenAI 이미지 API(공식 또는 호환 서비스. 호환 서비스로 실측함, 공식 주소는 실측하지 않음)
+### openai: OpenAI 이미지 API(공식 또는 호환 서비스. 둘 다 실측함)
 
 Codex를 거치지 않고 이미지 API를 직접 부릅니다. 참고 이미지가 있으면 `/images/edits`로 순서대로 올리고, 없으면 `/images/generations`를 씁니다. 한 장에 약 20~40초, `--jobs 3`으로 병렬 실행합니다.
 
@@ -59,14 +59,14 @@ Codex를 거치지 않고 이미지 API를 직접 부릅니다. 참고 이미지
 "images": {
   "provider": "openai",
   "baseUrl": "https://api.openai.com/v1",
-  "model": "openai/gpt-image-2.6-sunburst",
+  "model": "gpt-image-2.6-sunburst",
   "fallbackModel": "gpt-image-2.5-sunburst",
   "quality": "high",
   "longEdge": 2048
 }
 ```
 
-- `baseUrl`을 쓰지 않으면 OpenAI 공식 주소를 씁니다. 호환 서비스를 쓸 때는 그 주소로 바꿉니다.
+- `baseUrl`을 쓰지 않으면 OpenAI 공식 주소를 씁니다. 호환 서비스를 쓸 때는 그 주소로 바꾸고, 모델 이름도 그 서비스의 표기를 따릅니다(`openai/` 접두사가 필요한 곳도 있음).
 - 기본 모델을 쓸 수 없으면 스크립트가 `fallbackModel`로 한 번 다시 냅니다: 잔액 부족(402, quota)이거나 서비스가 아직 그 모델을 받지 않을 때(not supported, model_not_found). 2026-11-05 실측: 호환 서비스의 모델 목록에는 `openai/gpt-image-2.6-sunburst`가 있었지만 이미지 엔드포인트는 "not supported"를 돌려주었고, 이 규칙으로 2.5로 계속 냈습니다.
 - 키는 환경 변수 `DZ_IMAGES_KEY`에서만 읽고, 어떤 파일에도 쓰지 않습니다. `OPENAI_API_KEY`는 쓰지 않습니다. Codex CLI도 이 변수를 읽어서, 설정하면 Codex가 API 과금으로 바뀔 수 있습니다.
 - 크기는 그림마다 화면 비율로 계산해서 보냅니다: 콘티 그림은 작품 비율, 설정화는 16:9, 긴 변은 기본 2048(세로 9:16은 1152×2048)입니다. `images.longEdge`로 바꾸고, `images.size`를 고정하면 그 값을 씁니다. Sunburst 사용자 크기 조건: 너비와 높이 모두 16의 배수, 가장 긴 변 3840 이하, 긴 변은 짧은 변의 3배 이하, 총 픽셀 655,360～8,294,400. 스크립트가 이 조건에 맞춰 반올림하고, 3배를 넘는 비율은 3배로 냅니다. 크기를 안 보내던 때는 941×1672로 나와 Grok의 1080p보다 작았습니다. 프롬프트 끝의 '화면 비율' 문장은 그대로 두며, 결과 비율이 3% 넘게 어긋나면 경고합니다.

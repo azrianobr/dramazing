@@ -1,6 +1,6 @@
 ---
 name: dramazing
-description: Turns a short story in Chinese, English or Korean into an episodic AI short drama, covering setting, script, storyboard, character and location sheets, per-cut first frames, image-to-video generation, automatic cutting, dialogue alignment and burned-in subtitles. Image and video tools are pluggable; the tested combination is Codex for images and Grok for video. Use when the user wants to turn a novel, story or script into a short drama, short film or episodic video, or is working on an episode's storyboard, frames, video generation, editing, review or retrospective. Also covers what is called a micro drama or AI animated drama (短剧, 微短剧, 漫剧, 숏드라마).
+description: Turns short stories in Chinese, English or Korean into episodic AI short dramas, covering setting, script, storyboard, character and location sheets, first frames, image-to-video generation, cutting, dialogue alignment and subtitles. Also use to collect popular Douyin videos by topic or link (抖音爆款采集, 找对标短片) into a verified local MP4 library or study their shots, pacing and reversals (爆款拆解, 拉片). Use for micro dramas, AI animated drama, shot planning, generation, editing, review and retrospectives (短剧, 微短剧, 漫剧, 숏드라마).
 ---
 
 > 中文: [SKILL.zh.md](SKILL.zh.md) · 한국어: [SKILL.ko.md](SKILL.ko.md)
@@ -12,7 +12,7 @@ Turn a story written in Chinese, English or Korean into an episodic short drama,
 | Stage | Output | Tested tool | To switch tools, see |
 |---|---|---|---|
 | Setting, script, storyboard | `project.json`, `script.json`, `storyboard.json` | Written by you (the AI assistant) | `references/<language>/writing.md` |
-| Sheets, first frames | `sheets/*.png`, `frames/*/f*.png` | Codex CLI | `references/<language>/adapters/image.md` |
+| Sheets, first frames | `sheets/*.png`, `frames/*/f*.png` | OpenAI Images API, Codex CLI | `references/<language>/adapters/image.md` |
 | Video | `video/E01-03/s1.mp4` | Grok (web) | `references/<language>/adapters/video-other.md` |
 | Editing, subtitles | Final cut | ffmpeg + whisper.cpp | Usually no need to change |
 
@@ -27,7 +27,7 @@ Two languages are involved here. Do not confuse them:
 
 1. Ask where the source text is, how many episodes to make, what visual style (realistic / animated / period), and what aspect ratio (landscape 16:9 / vertical 9:16, `aspect` in `project.json`). If the user does not say, suggest something and wait for approval.
 2. Confirm the story language. Chinese, English and Korean are supported. A complete work has been made in Chinese; English and Korean have each had only one trial shot, and their speech rates are estimated from that single shot. In the first episode, make a trial shot to calibrate first (see `workflow.md`, "Story language").
-3. Ask which tool to use for images and which for video. If the user has no preference, explain that the tested combination is Codex + Grok, and that other tools need a trial shot first. Write the choice into `images.provider` and `video.target` in `project.json`.
+3. Ask which tool to use for images and which for video. If the user has no preference, explain that the tested tools are the OpenAI Images API or Codex for images and Grok for video, and that other tools need a trial shot first. Write the choice into `images.provider` and `video.target` in `project.json`.
 4. Create a work directory, save the source text as `story.txt`, and copy the three JSON files from `templates/<story language>/` into it.
 5. Check dependencies: `node`, `python3` (with Pillow), `ffmpeg`, `whisper-cli`, and the chosen image tool. Tell the user what is missing; do not install it for them.
 
@@ -35,7 +35,7 @@ Two languages are involved here. Do not confuse them:
 
 Follow the 12 steps in `references/<language>/workflow.md`. The three most important rules:
 
-1. **Two gates need the user's approval.** The narrative preview (confirm the story is easy to follow) and the trial shot (confirm image quality, lip sync and sound). Generate in batch only after both pass. If the user says still frames do not help them judge, skip the preview and review with trial shots.
+1. **Three gates need the user's approval.** The character sheets (confirm faces and costumes), the narrative preview (confirm the story is easy to follow) and the trial shot (confirm image quality, lip sync and sound). Generate in batch only after all three pass. If the user says still frames do not help them judge, skip the preview and review with trial shots.
 2. **Review every prompt.** What `video-prompts.mjs` generates is a draft. Check each prompt against its first frame before submitting it.
 3. **Generate video through the tool's normal interface or public API.** Follow the tool's terms of service, and do not get around moderation or billing.
 

@@ -51,7 +51,7 @@ The command runs in the work directory. It counts as a success if `{out}` exists
 
 The 6 episodes of *Dukou (渡口)* used this provider. Install [Codex CLI](https://github.com/openai/codex) and log in. Reference images are passed with `-i`. An image takes about 2 to 4 minutes; `--jobs 3` runs them in parallel. Usage for each image is logged in `_logs/images-usage.jsonl`.
 
-### openai: OpenAI Images API (official, or a compatible service; tested through a compatible service, the official address is untested)
+### openai: OpenAI Images API (official, or a compatible service; both tested)
 
 Calls the image API directly, without Codex: `/images/edits` when there are reference images (uploaded in order), `/images/generations` when there are none. About 20 to 40 seconds per image; `--jobs 3` runs them in parallel.
 
@@ -59,14 +59,14 @@ Calls the image API directly, without Codex: `/images/edits` when there are refe
 "images": {
   "provider": "openai",
   "baseUrl": "https://api.openai.com/v1",
-  "model": "openai/gpt-image-2.6-sunburst",
+  "model": "gpt-image-2.6-sunburst",
   "fallbackModel": "gpt-image-2.5-sunburst",
   "quality": "high",
   "longEdge": 2048
 }
 ```
 
-- Without `baseUrl`, the official OpenAI address is used. For a compatible service, put its address here.
+- Without `baseUrl`, the official OpenAI address is used. For a compatible service, put its address here and use its spelling of the model name (some need an `openai/` prefix).
 - If the primary model is unusable, the script retries once with `fallbackModel`: when credit runs out (402, quota) or when the service does not yet accept the model (not supported, model_not_found). Tested on 2026-11-05: the compatible service listed `openai/gpt-image-2.6-sunburst` in its model list but its image endpoints answered "not supported", and this rule kept images coming from 2.5.
 - The key is read only from the environment variable `DZ_IMAGES_KEY` and is never written to a file. It is not `OPENAI_API_KEY`, because Codex CLI reads that variable too and may switch to API billing when it is set.
 - The size is computed from each image's aspect and sent: storyboard frames use the work's aspect, sheets use 16:9, and the long edge defaults to 2048 (1152×2048 for vertical 9:16). Change it with `images.longEdge`; a fixed `images.size` wins. Sunburst custom sizes must have width and height in multiples of 16, a longest edge of at most 3840, a long edge at most 3 times the short edge, and 655,360 to 8,294,400 pixels in total; the script rounds to these rules and caps ratios beyond 3:1 at 3:1. Without a size the images came out 941×1672, smaller than Grok's 1080p. The "aspect ratio" line at the end of the prompt stays, and an image more than 3% off the target ratio gets a warning.
